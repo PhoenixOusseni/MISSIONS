@@ -6,7 +6,8 @@
     <title>Connexion — AUXFIN Missions</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css'])
+    
+    <link rel="stylesheet" href="{{ asset('build/assets/app-D6eMmj3t.css') }}">
 </head>
 <body class="min-h-screen bg-slate-100 flex items-center justify-center font-sans p-4">
 

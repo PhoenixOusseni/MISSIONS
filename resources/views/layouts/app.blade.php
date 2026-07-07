@@ -7,9 +7,13 @@
     <title>@yield('title', 'Dashboard') — AUXFIN Missions</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    <link rel="stylesheet" href="{{ asset('build/assets/app-D6eMmj3t.css') }}">
+    
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <script defer src="{{ asset('build/assets/app-DMRtMKZ6.js') }}"></script>
 </head>
 <body class="h-full bg-slate-50 font-sans" x-data="{ sidebarOpen: false }">
 
