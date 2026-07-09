@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
 
         $fixes = [
             [
-                'matricule'  => 'AUX-ADMIN',
+                'matricule'  => 'admin.systeme',
                 'nom'        => 'ADMINISTRATEUR',
                 'prenom'     => 'Système',
                 'email'      => 'admin@auxfin.com',
@@ -23,46 +23,6 @@ class UserSeeder extends Seeder
                 'direction'  => 'Direction Générale',
                 'telephone'  => '+226 67 18 60 63',
             ],
-            [
-                'matricule'  => 'AUX-DG001',
-                'nom'        => 'DIASSO',
-                'prenom'     => 'Serge',
-                'email'      => 'ousseneoued@gmail.com',
-                'role'       => 'dg',
-                'poste'      => 'Directeur Général',
-                'direction'  => 'Direction Générale',
-                'telephone'  => '+226 70 00 00 01',
-            ],
-            [
-                'matricule'  => 'AUX-CC001',
-                'nom'        => 'BADOLO',
-                'prenom'     => 'Florence',
-                'email'      => 'florence.badolo@auxfin.com',
-                'role'       => 'raf',
-                'poste'      => 'Responsable Administratif et Financier',
-                'direction'  => 'Direction Financière',
-                'telephone'  => '+226 70 00 00 02',
-            ],
-            [
-                'matricule'  => 'AUX-AC001',
-                'nom'        => 'KOANDA',
-                'prenom'     => 'Karim',
-                'email'      => 'karim.koanda@auxfin.com',
-                'role'       => 'agent_comptable',
-                'poste'      => 'Agent Comptable',
-                'direction'  => 'Direction Financière',
-                'telephone'  => '+226 70 00 00 04',
-            ],
-            [
-                'matricule'  => 'AUX-AG002',
-                'nom'        => 'OUEDRAOGO',
-                'prenom'     => 'Ousseni',
-                'email'      => 'ousseni.ouedraogo@auxfin.com',
-                'role'       => 'agent',
-                'poste'      => 'IT Support',
-                'direction'  => 'Direction Financière',
-                'telephone'  => '+226 70 00 00 06',
-            ], 
         ];
 
         foreach ($fixes as $data) {

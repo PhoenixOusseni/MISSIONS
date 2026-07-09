@@ -44,6 +44,19 @@
                 @error('titre')<p class="form-error">{{ $message }}</p>@enderror
             </div>
 
+            <div>
+                <label class="form-label">Projet</label>
+                <select name="projet_id" class="form-select @error('projet_id') border-red-400 @enderror">
+                    <option value="">— Aucun projet —</option>
+                    @foreach($projets as $projet)
+                    <option value="{{ $projet->id }}" {{ (string) old('projet_id') === (string) $projet->id ? 'selected' : '' }}>
+                        {{ $projet->code }} — {{ $projet->nom }}
+                    </option>
+                    @endforeach
+                </select>
+                @error('projet_id')<p class="form-error">{{ $message }}</p>@enderror
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="form-label">Zone d'intervention</label>

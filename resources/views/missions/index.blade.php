@@ -49,6 +49,7 @@ $statuts = [
                 <tr>
                     <th class="table-th">Référence</th>
                     <th class="table-th">Titre</th>
+                    <th class="table-th">Projet</th>
                     <th class="table-th">Zone</th>
                     <th class="table-th">Dates</th>
                     <th class="table-th">Durée</th>
@@ -67,6 +68,13 @@ $statuts = [
                         <p class="font-medium text-slate-800 max-w-xs truncate">{{ $mission->titre }}</p>
                         @if($mission->lieu_precis)
                         <p class="text-xs text-slate-400">{{ $mission->lieu_precis }}</p>
+                        @endif
+                    </td>
+                    <td class="table-td">
+                        @if($mission->projet)
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-orange-100 text-orange-700">{{ $mission->projet->code }}</span>
+                        @else
+                        <span class="text-slate-400 text-sm">—</span>
                         @endif
                     </td>
                     <td class="table-td text-slate-500 text-sm">{{ $mission->zone_intervention ?? '—' }}</td>

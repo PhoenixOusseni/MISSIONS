@@ -8,6 +8,7 @@ use App\Http\Controllers\NoteFraisController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrdreMissionController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ProjetController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ValidationController;
 use Illuminate\Support\Facades\Route;
@@ -85,5 +86,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
+    });
+
+    // Gestion des projets — admin uniquement
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('projets', ProjetController::class)->except(['show']);
     });
 });

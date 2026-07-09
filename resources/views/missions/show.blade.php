@@ -207,6 +207,13 @@
                         <p class="text-xs text-slate-400">{{ $mission->demandeur->poste }}</p>
                     </div>
                     <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wide">Projet</p>
+                        <p class="text-sm font-medium mt-1">{{ $mission->projet?->code ?? '—' }}</p>
+                        @if ($mission->projet)
+                            <p class="text-xs text-slate-400">{{ $mission->projet->nom }}</p>
+                        @endif
+                    </div>
+                    <div>
                         <p class="text-xs text-slate-400 uppercase tracking-wide">Zone</p>
                         <p class="text-sm font-medium mt-1">{{ $mission->zone_intervention ?? '—' }}</p>
                         @if ($mission->lieu_precis)

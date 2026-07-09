@@ -41,11 +41,11 @@
                 @csrf
 
                 <div>
-                    <label class="form-label">Adresse e-mail</label>
-                    <input type="email" name="email" value="{{ old('email') }}"
-                           class="form-input @error('email') border-red-400 @enderror"
-                           placeholder="votre@email.com" required autofocus>
-                    @error('email')<p class="form-error">{{ $message }}</p>@enderror
+                    <label class="form-label">Umva ID</label>
+                    <input type="text" name="matricule" value="{{ old('matricule') }}"
+                           class="form-input @error('matricule') border-red-400 @enderror"
+                           placeholder="votre Umva ID" required autofocus>
+                    @error('matricule')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div>

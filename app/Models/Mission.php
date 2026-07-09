@@ -16,6 +16,7 @@ class Mission extends Model
 
     protected $fillable = [
         'reference',
+        'projet_id',
         'titre',
         'contexte',
         'objectif_general',
@@ -155,6 +156,11 @@ class Mission extends Model
     public function demandeur(): BelongsTo
     {
         return $this->belongsTo(User::class, 'demandeur_id');
+    }
+
+    public function projet(): BelongsTo
+    {
+        return $this->belongsTo(Projet::class);
     }
 
     public function validateurComptable(): BelongsTo

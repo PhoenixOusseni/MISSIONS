@@ -11,6 +11,7 @@ use App\Models\MembreMission;
 use App\Models\Mission;
 use App\Models\MissionNotification;
 use App\Models\ObjectifSpecifique;
+use App\Models\Projet;
 use App\Models\ResultatAttendu;
 use App\Models\User;
 use App\Models\WorkflowValidation;
@@ -26,7 +27,7 @@ class MissionController extends Controller
         $user   = auth()->user();
         $statut = $request->get('statut');
 
-        $query = Mission::with('demandeur')
+        $query = Mission::with('demandeur', 'projet')
             ->when($user->isAgent(), fn ($q) => $q->where('demandeur_id', $user->id))
             ->when($statut, fn ($q, $s) => $q->where('statut', $s))
             ->latest();
@@ -39,13 +40,15 @@ class MissionController extends Controller
     public function create()
     {
         $agents = User::where('is_active', true)->orderBy('nom')->get();
-        return view('missions.create', compact('agents'));
+        $projets = Projet::where('is_active', true)->orderBy('nom')->get();
+        return view('missions.create', compact('agents', 'projets'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
             'titre'               => 'required|string|max:255',
+            'projet_id'           => 'nullable|exists:projets,id',
             'date_debut'          => 'required|date',
             'date_fin'            => 'required|date|after_or_equal:date_debut',
             'priorite'            => 'required|in:normale,urgente,tres_urgente',
@@ -57,6 +60,7 @@ class MissionController extends Controller
         $mission = DB::transaction(function () use ($request) {
             $mission = Mission::create([
                 'titre'                => $request->titre,
+                'projet_id'            => $request->projet_id ?: null,
                 'contexte'             => $request->contexte,
                 'objectif_general'     => $request->objectif_general,
                 'description_detaillee'=> $request->description_detaillee,
@@ -110,7 +114,7 @@ class MissionController extends Controller
     public function show(Mission $mission)
     {
         $mission->load([
-            'demandeur', 'validateurComptable', 'approbateurDG', 'agentComptable',
+            'demandeur', 'projet', 'validateurComptable', 'approbateurDG', 'agentComptable',
             'objectifsSpecifiques', 'resultatsAttendus', 'activites', 'livrables',
             'membres.user', 'fichiers', 'budgetLignes', 'workflowValidations.validateur',
             'ordreMission', 'historique.modificateur', 'rapport',
@@ -126,8 +130,9 @@ class MissionController extends Controller
 
         $mission->load(['objectifsSpecifiques', 'resultatsAttendus', 'activites', 'livrables', 'membres.user', 'fichiers', 'budgetLignes']);
         $agents = User::where('is_active', true)->orderBy('nom')->get();
+        $projets = Projet::where('is_active', true)->orderBy('nom')->get();
 
-        return view('missions.edit', compact('mission', 'agents'));
+        return view('missions.edit', compact('mission', 'agents', 'projets'));
     }
 
     public function update(Request $request, Mission $mission)
@@ -137,6 +142,7 @@ class MissionController extends Controller
 
         $request->validate([
             'titre'               => 'required|string|max:255',
+            'projet_id'           => 'nullable|exists:projets,id',
             'date_debut'          => 'required|date',
             'date_fin'            => 'required|date|after_or_equal:date_debut',
             'priorite'            => 'required|in:normale,urgente,tres_urgente',
@@ -148,6 +154,7 @@ class MissionController extends Controller
         DB::transaction(function () use ($request, $mission) {
             $mission->update([
                 'titre'                => $request->titre,
+                'projet_id'            => $request->projet_id ?: null,
                 'contexte'             => $request->contexte,
                 'objectif_general'     => $request->objectif_general,
                 'description_detaillee'=> $request->description_detaillee,
