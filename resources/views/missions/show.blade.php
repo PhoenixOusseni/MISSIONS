@@ -262,7 +262,7 @@
                                         <th class="table-th">Poste</th>
                                         <th class="table-th">Catégorie</th>
                                         <th class="table-th">Qté</th>
-                                        <th class="table-th">Unité</th>
+                                        <th class="table-th">Nbr Jours</th>
                                         <th class="table-th text-right">Coût unit.</th>
                                         <th class="table-th text-right">Montant (XOF)</th>
                                     </tr>
@@ -272,8 +272,8 @@
                                         <tr class="table-row">
                                             <td class="table-td font-medium">{{ $l->poste }}</td>
                                             <td class="table-td capitalize text-slate-500">{{ $l->categorie ?? '—' }}</td>
-                                            <td class="table-td">{{ $l->quantite }} {{ $l->unite }}</td>
-                                            <td class="table-td text-slate-500">{{ $l->unite }}</td>
+                                            <td class="table-td">{{ $l->quantite }}</td>
+                                            <td class="table-td text-slate-500">{{ $l->nbr_jour }}</td>
                                             <td class="table-td text-right">
                                                 {{ $l->cout_unitaire ? number_format($l->cout_unitaire, 0, ',', ' ') : '—' }}
                                             </td>

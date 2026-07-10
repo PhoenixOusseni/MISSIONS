@@ -14,7 +14,7 @@ class BudgetLigne extends Model
         'poste',
         'categorie',
         'quantite',
-        'unite',
+        'nbr_jour',
         'cout_unitaire',
         'montant_previsionnel',
         'montant_reel',

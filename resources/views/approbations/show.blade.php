@@ -72,7 +72,7 @@
                             <th class="table-th pl-6">Poste de dépense</th>
                             <th class="table-th">Catégorie</th>
                             <th class="table-th text-right">Qté</th>
-                            <th class="table-th">Unité</th>
+                            <th class="table-th">Nbr Jours</th>
                             <th class="table-th text-right">Coût unit.</th>
                             <th class="table-th text-right">Montant (XOF)</th>
                             <th class="table-th min-w-[260px]">Commentaire DG</th>
@@ -91,7 +91,7 @@
                                 {{ number_format($ligne->quantite, 0) }}
                             </td>
                             <td class="py-3 table-td text-slate-500">
-                                {{ $ligne->unite ?? '—' }}
+                                {{ $ligne->nbr_jour ?? '—' }}
                             </td>
                             <td class="py-3 table-td text-right text-slate-600">
                                 {{ $ligne->cout_unitaire ? number_format($ligne->cout_unitaire, 0, ',', ' ') : '—' }}

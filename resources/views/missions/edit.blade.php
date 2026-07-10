@@ -10,7 +10,7 @@ $budData = $mission->budgetLignes->map(fn($l) => [
     'poste'        => $l->poste,
     'categorie'    => $l->categorie ?? '',
     'qte'          => $l->quantite,
-    'unite'        => $l->unite ?? '',
+    'nbr_jour'     => $l->nbr_jour ?? '',
     'cout'         => $l->cout_unitaire ?? '',
     'montant'      => $l->montant_previsionnel,
     'commentaireDG'=> $l->commentaire_dg ?? '',
@@ -20,9 +20,9 @@ $hasAnnotationsDG = $mission->budgetLignes->whereNotNull('commentaire_dg')->wher
 
 <div class="mt-2 max-w-5xl"
      x-data='{
-        budget: {{ json_encode(count($budData) ? $budData : [["poste"=>"","categorie"=>"","qte"=>1,"unite"=>"","cout"=>"","montant"=>""]]) }},
+        budget: {{ json_encode(count($budData) ? $budData : [["poste"=>"","categorie"=>"","qte"=>1,"nbr_jour"=>"","cout"=>"","montant"=>""]]) }},
         calcMontant(ligne) {
-            let m = (parseFloat(ligne.qte)||0) * (parseFloat(ligne.cout)||0);
+            let m = (parseFloat(ligne.qte)||0) * (parseFloat(ligne.cout)||0) * (parseFloat(ligne.nbr_jour)||1);
             ligne.montant = m > 0 ? m.toFixed(0) : ligne.montant;
         },
         totalBudget() {
@@ -139,7 +139,7 @@ $hasAnnotationsDG = $mission->budgetLignes->whereNotNull('commentaire_dg')->wher
                             <th class="table-th pl-0">Poste de dépense</th>
                             <th class="table-th">Catégorie</th>
                             <th class="table-th">Qté</th>
-                            <th class="table-th">Unité</th>
+                            <th class="table-th">Nbr Jours</th>
                             <th class="table-th">Coût unit. (XOF)</th>
                             <th class="table-th">Montant (XOF)</th>
                             <th class="table-th"></th>
@@ -163,7 +163,7 @@ $hasAnnotationsDG = $mission->budgetLignes->whereNotNull('commentaire_dg')->wher
                                     </select>
                                 </td>
                                 <td class="py-2 pr-2"><input type="number" :name="`budget[${i}][quantite]`" x-model="l.qte" @input="calcMontant(l)" class="form-input text-sm w-20" min="0" step="0.5"></td>
-                                <td class="py-2 pr-2"><input type="text" :name="`budget[${i}][unite]`" x-model="l.unite" class="form-input text-sm w-24" placeholder="jours"></td>
+                                <td class="py-2 pr-2"><input type="number" :name="`budget[${i}][nbr_jour]`" x-model="l.nbr_jour" @input="calcMontant(l)" class="form-input text-sm w-24" placeholder="1"></td>
                                 <td class="py-2 pr-2"><input type="number" :name="`budget[${i}][cout_unitaire]`" x-model="l.cout" @input="calcMontant(l)" class="form-input text-sm w-32" min="0"></td>
                                 <td class="py-2 pr-2"><input type="number" :name="`budget[${i}][montant]`" x-model="l.montant" class="form-input text-sm w-32 font-semibold" min="0"></td>
                                 <td class="py-2">
@@ -196,7 +196,7 @@ $hasAnnotationsDG = $mission->budgetLignes->whereNotNull('commentaire_dg')->wher
                     </tfoot>
                 </table>
             </div>
-            <button type="button" @click="budget.push({poste:'',categorie:'',qte:1,unite:'',cout:'',montant:''})"
+            <button type="button" @click="budget.push({poste:'',categorie:'',qte:1,nbr_jour:'',cout:'',montant:''})"
                     class="mt-3 w-full border-2 border-dashed border-slate-300 rounded-lg py-2.5 text-sm text-slate-500 hover:border-orange-400 hover:text-orange-500 transition-colors flex items-center justify-center gap-2">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                 Ajouter une ligne
