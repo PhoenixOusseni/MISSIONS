@@ -19,9 +19,62 @@ $colorMap = [
     <h2 class="text-2xl font-bold text-slate-800">Bonjour, {{ auth()->user()->prenom }} 👋</h2>
     <p class="text-slate-500 text-sm mt-1">
         {{ now()->translatedFormat('l d F Y') }} —
-        <span class="capitalize font-medium text-orange-500">{{ str_replace('_', ' ', auth()->user()->role) }}</span>
+        <span class="font-medium text-orange-500">{{ auth()->user()->libelle_role }}</span>
     </p>
 </div>
+
+@if(auth()->user()->isRh())
+<div class="card mb-8">
+    <div class="card-header">
+        <h3 class="font-semibold text-slate-800">Absents du service aujourd'hui</h3>
+        <span class="text-xs font-medium text-slate-400">{{ $absents->unique('user_id')->count() }} personne(s)</span>
+    </div>
+    @if($absents->isEmpty())
+    <div class="py-10 text-center text-slate-400 text-sm">Tout le personnel est présent.</div>
+    @else
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-slate-50 border-b border-slate-200">
+                <tr>
+                    <th class="table-th">Agent</th>
+                    <th class="table-th">Cause</th>
+                    <th class="table-th">Détail</th>
+                    <th class="table-th">Période</th>
+                    <th class="table-th"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($absents as $absent)
+                <tr class="table-row">
+                    <td class="table-td">
+                        <p class="font-medium text-slate-800">{{ $absent['nom'] }}</p>
+                        <p class="text-xs text-slate-400">{{ $absent['poste'] ?: '—' }}</p>
+                    </td>
+                    <td class="table-td">
+                        @php
+                            $causeClass = match ($absent['couleur']) {
+                                'blue' => 'badge-blue',
+                                'amber' => 'badge-amber',
+                                default => 'badge-orange',
+                            };
+                        @endphp
+                        <span class="{{ $causeClass }}">{{ $absent['cause'] }}</span>
+                    </td>
+                    <td class="table-td text-slate-600">{{ $absent['detail'] }}</td>
+                    <td class="table-td text-slate-500 text-xs whitespace-nowrap">
+                        {{ $absent['debut']->format('d/m/Y') }} → {{ $absent['fin']->format('d/m/Y') }}
+                    </td>
+                    <td class="table-td text-right">
+                        <a href="{{ $absent['url'] }}" class="btn-secondary btn-sm">Voir</a>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    @endif
+</div>
+@endif
 
 {{-- Stats cards --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">

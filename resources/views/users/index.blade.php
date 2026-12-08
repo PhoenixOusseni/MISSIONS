@@ -2,10 +2,12 @@
 @section('title', 'Gestion des utilisateurs')
 
 @section('header-actions')
+@if(auth()->user()->isAdmin())
 <a href="{{ route('users.create') }}" class="btn-primary text-sm">
     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
     Nouvel utilisateur
 </a>
+@endif
 @endsection
 
 @section('content')
@@ -84,6 +86,7 @@
                                     'chef_comptable' => ['Chef Comptable', 'bg-indigo-100 text-indigo-700'],
                                     'agent_comptable'=> ['Agent Comptable','bg-cyan-100 text-cyan-700'],
                                     'agent'          => ['Agent',          'bg-slate-100 text-slate-600'],
+                                    'rh'             => ['RH',             'bg-teal-100 text-teal-700'],
                                 ];
                                 [$label, $cls] = $roleLabels[$user->role] ?? [$user->role, 'bg-slate-100 text-slate-600'];
                             @endphp
@@ -119,6 +122,9 @@
                         {{-- Actions --}}
                         <td class="py-3 pr-6">
                             <div class="flex items-center justify-end gap-2">
+                                <a href="{{ route('users.show', $user) }}" class="btn-secondary btn-sm">Voir</a>
+
+                                @if(auth()->user()->isAdmin())
                                 {{-- Activer / Désactiver --}}
                                 @if($user->id !== auth()->id())
                                 <form method="POST" action="{{ route('users.toggle', $user) }}">
@@ -154,6 +160,7 @@
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </form>
+                                @endif
                                 @endif
                             </div>
                         </td>

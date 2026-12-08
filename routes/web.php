@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApprobationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemandePersonnelController;
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\NoteFraisController;
 use App\Http\Controllers\NotificationController;
@@ -35,6 +36,24 @@ Route::middleware('auth')->group(function () {
 
     // Liste des missions — tous les rôles (filtrage par demandeur géré dans le contrôleur)
     Route::get('/missions', [MissionController::class, 'index'])->name('missions.index');
+
+    // Congés et autorisations d'absence — chaque utilisateur ne voit que ce qui le concerne
+    foreach (['conges' => 'conges', 'absences' => 'absences'] as $prefix => $name) {
+        Route::prefix($prefix)->name($name.'.')->group(function () {
+            Route::get('/', [DemandePersonnelController::class, 'index'])->name('index');
+            Route::get('/create', [DemandePersonnelController::class, 'create'])->name('create');
+            Route::post('/', [DemandePersonnelController::class, 'store'])->name('store');
+            Route::get('/{demande}', [DemandePersonnelController::class, 'show'])->name('show');
+            Route::get('/{demande}/telecharger', [DemandePersonnelController::class, 'telecharger'])->name('telecharger');
+            Route::get('/{demande}/edit', [DemandePersonnelController::class, 'edit'])->name('edit');
+            Route::put('/{demande}', [DemandePersonnelController::class, 'update'])->name('update');
+            Route::delete('/{demande}', [DemandePersonnelController::class, 'destroy'])->name('destroy');
+            Route::post('/{demande}/soumettre', [DemandePersonnelController::class, 'soumettre'])->name('soumettre');
+            Route::post('/{demande}/annuler', [DemandePersonnelController::class, 'annuler'])->name('annuler');
+            Route::post('/{demande}/approuver', [DemandePersonnelController::class, 'approuver'])->name('approuver');
+            Route::post('/{demande}/rejeter', [DemandePersonnelController::class, 'rejeter'])->name('rejeter');
+        });
+    }
 
     // Création / modification / suppression — agent + admin uniquement
     Route::middleware('role:agent,admin')->group(function () {
@@ -82,9 +101,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/missions/{mission}/note-frais', [NoteFraisController::class, 'show'])->name('notes_frais.show');
     Route::get('/missions/{mission}/note-frais/imprimer', [NoteFraisController::class, 'imprimer'])->name('notes_frais.imprimer');
 
+    // Consultation des utilisateurs — admin et RH
+    Route::middleware('role:admin,rh')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
+    });
+
     // Gestion des utilisateurs — admin uniquement
     Route::middleware('role:admin')->group(function () {
-        Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('users', UserController::class)->except(['index', 'show']);
         Route::post('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
     });
 

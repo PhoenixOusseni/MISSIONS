@@ -64,6 +64,20 @@ class User extends Authenticatable
     public function isDG(): bool            { return $this->role === 'dg'; }
     public function isAgentComptable(): bool{ return $this->role === 'agent_comptable'; }
     public function isAdmin(): bool         { return $this->role === 'admin'; }
+    public function isRh(): bool            { return $this->role === 'rh'; }
+
+    public function getLibelleRoleAttribute(): string
+    {
+        return match ($this->role) {
+            'admin'           => 'Administrateur',
+            'dg'              => 'Directeur Général',
+            'chef_comptable'  => 'Chef Comptable',
+            'agent_comptable' => 'Agent Comptable',
+            'raf'             => 'RAF',
+            'rh'              => 'RH',
+            default           => 'Agent',
+        };
+    }
 
     public function peutValider(): bool
     {
@@ -77,6 +91,11 @@ class User extends Authenticatable
     public function missionsDeposees(): HasMany
     {
         return $this->hasMany(Mission::class, 'demandeur_id');
+    }
+
+    public function demandesPersonnel(): HasMany
+    {
+        return $this->hasMany(DemandePersonnel::class, 'demandeur_id');
     }
 
     public function missionsValideesComptable(): HasMany

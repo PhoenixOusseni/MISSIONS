@@ -39,7 +39,7 @@ class MissionController extends Controller
 
     public function create()
     {
-        $agents = User::where('is_active', true)->orderBy('nom')->get();
+        $agents = $this->personnelDisponible();
         $projets = Projet::where('is_active', true)->orderBy('nom')->get();
         return view('missions.create', compact('agents', 'projets'));
     }
@@ -55,6 +55,15 @@ class MissionController extends Controller
             'lien_tdr'            => 'nullable|url|max:2048',
             'lien_budget'         => 'nullable|url|max:2048',
             'lien_fiche_securite' => 'nullable|url|max:2048',
+            'membres'             => 'nullable|array',
+            'membres.*.user_id'   => 'required|integer|exists:users,id|distinct',
+            'membres.*.role_dans_mission' => 'nullable|string|max:150',
+            'membres.*.est_chef_mission'  => 'nullable|boolean',
+        ], [
+            'membres.*.user_id.required' => 'Chaque membre de l\'équipe doit correspondre à un personnel.',
+            'membres.*.user_id.exists'   => 'Un membre sélectionné n\'existe pas dans le personnel.',
+            'membres.*.user_id.distinct' => 'Un même agent ne peut pas figurer deux fois dans l\'équipe.',
+            'membres.*.role_dans_mission.max' => 'Le rôle dans la mission ne peut pas dépasser 150 caractères.',
         ]);
 
         $mission = DB::transaction(function () use ($request) {
@@ -93,6 +102,8 @@ class MissionController extends Controller
                 }
             }
 
+            $this->enregistrerMembres($mission, $request);
+
             HistoriqueStatut::create([
                 'mission_id'     => $mission->id,
                 'modifie_par'    => auth()->id(),
@@ -129,7 +140,7 @@ class MissionController extends Controller
         abort_if($mission->demandeur_id !== auth()->id() && ! auth()->user()->isAdmin(), 403);
 
         $mission->load(['objectifsSpecifiques', 'resultatsAttendus', 'activites', 'livrables', 'membres.user', 'fichiers', 'budgetLignes']);
-        $agents = User::where('is_active', true)->orderBy('nom')->get();
+        $agents = $this->personnelDisponible($mission);
         $projets = Projet::where('is_active', true)->orderBy('nom')->get();
 
         return view('missions.edit', compact('mission', 'agents', 'projets'));
@@ -149,6 +160,15 @@ class MissionController extends Controller
             'lien_tdr'            => 'nullable|url|max:2048',
             'lien_budget'         => 'nullable|url|max:2048',
             'lien_fiche_securite' => 'nullable|url|max:2048',
+            'membres'             => 'nullable|array',
+            'membres.*.user_id'   => 'required|integer|exists:users,id|distinct',
+            'membres.*.role_dans_mission' => 'nullable|string|max:150',
+            'membres.*.est_chef_mission'  => 'nullable|boolean',
+        ], [
+            'membres.*.user_id.required' => 'Chaque membre de l\'équipe doit correspondre à un personnel.',
+            'membres.*.user_id.exists'   => 'Un membre sélectionné n\'existe pas dans le personnel.',
+            'membres.*.user_id.distinct' => 'Un même agent ne peut pas figurer deux fois dans l\'équipe.',
+            'membres.*.role_dans_mission.max' => 'Le rôle dans la mission ne peut pas dépasser 150 caractères.',
         ]);
 
         DB::transaction(function () use ($request, $mission) {
@@ -183,6 +203,8 @@ class MissionController extends Controller
                     ]);
                 }
             }
+
+            $this->enregistrerMembres($mission, $request);
         });
 
         return redirect()->route('missions.show', $mission)
@@ -279,6 +301,47 @@ class MissionController extends Controller
     // -------------------------------------------------------------------------
     // Helpers privés
     // -------------------------------------------------------------------------
+
+    private function personnelDisponible(?Mission $mission = null)
+    {
+        $ids = $mission?->membres->pluck('user_id')->filter()->all() ?? [];
+
+        return User::query()
+            ->where(function ($q) use ($ids) {
+                $q->where('is_active', true);
+                if ($ids) {
+                    $q->orWhereIn('id', $ids);
+                }
+            })
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get();
+    }
+
+    private function enregistrerMembres(Mission $mission, Request $request): void
+    {
+        $mission->membres()->delete();
+
+        $lignes = collect($request->input('membres', []))
+            ->filter(fn ($l) => ! empty($l['user_id']))
+            ->unique('user_id')
+            ->values();
+
+        $chefAssigne = false;
+        foreach ($lignes as $l) {
+            $estChef = ! $chefAssigne && filter_var($l['est_chef_mission'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            if ($estChef) {
+                $chefAssigne = true;
+            }
+
+            MembreMission::create([
+                'mission_id'         => $mission->id,
+                'user_id'            => $l['user_id'],
+                'role_dans_mission'  => $l['role_dans_mission'] ?: null,
+                'est_chef_mission'   => $estChef,
+            ]);
+        }
+    }
 
     private function uploadFichier(Request $request, string $field, int $missionId, string $type): void
     {

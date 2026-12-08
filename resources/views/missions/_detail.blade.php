@@ -97,6 +97,8 @@
 </div>
 @endif
 
+@include('missions._equipe_liste', ['mission' => $mission])
+
 {{-- Budget résumé --}}
 @if($mission->budgetLignes->count())
 <div class="card mb-4">

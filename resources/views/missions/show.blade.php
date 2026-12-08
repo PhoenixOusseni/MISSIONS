@@ -233,6 +233,8 @@
             </div>
         </div>
 
+        @include('missions._equipe_liste', ['mission' => $mission, 'afficherVide' => true])
+
         {{-- Onglets --}}
         <div x-data="{ tab: 'budget' }">
             <div class="flex gap-1 bg-white border border-slate-200 rounded-xl p-1 mb-6">

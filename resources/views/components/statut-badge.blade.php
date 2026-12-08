@@ -1,4 +1,4 @@
-@props(['statut'])
+@props(['statut', 'libelle' => null])
 @php
 $map = [
     'brouillon'         => ['class' => 'badge-gray',    'label' => 'Brouillon'],
@@ -14,7 +14,9 @@ $map = [
     'en_cours'          => ['class' => 'badge-orange',  'label' => 'En cours'],
     'terminee'          => ['class' => 'badge-emerald', 'label' => 'Terminée'],
     'annulee'           => ['class' => 'badge-gray',    'label' => 'Annulée'],
+    'approuvee'         => ['class' => 'badge-green',   'label' => 'Approuvée'],
+    'rejetee'           => ['class' => 'badge-red',     'label' => 'Rejetée'],
 ];
 $info = $map[$statut] ?? ['class' => 'badge-gray', 'label' => $statut];
 @endphp
-<span class="{{ $info['class'] }}">{{ $info['label'] }}</span>
+<span class="{{ $info['class'] }}">{{ $libelle ?? $info['label'] }}</span>

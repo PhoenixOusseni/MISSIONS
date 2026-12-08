@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BilanPersonnel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -9,9 +10,14 @@ use Illuminate\Validation\Rules\Password;
 
 class ProfilController extends Controller
 {
-    public function edit()
+    public function edit(BilanPersonnel $bilan)
     {
-        return view('profil.edit', ['user' => auth()->user()]);
+        $user = auth()->user();
+
+        return view('profil.edit', [
+            'user' => $user,
+            'bilans' => $bilan->pour($user),
+        ]);
     }
 
     public function update(Request $request)

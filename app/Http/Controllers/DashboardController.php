@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BudgetLigne;
+use App\Models\DemandePersonnel;
 use App\Models\Mission;
 use App\Models\NoteFraisLigne;
 use App\Models\User;
@@ -35,14 +36,25 @@ class DashboardController extends Controller
             $recentMissions = Mission::where('demandeur_id', $user->id)->latest()->take(5)->get();
         }
 
-        if ($user->isAdmin()) {
+        $absents = collect();
+
+        if ($user->isAdmin() || $user->isRh()) {
             $stats = [
                 ['label' => 'Total missions',    'value' => Mission::count(),                                                                                   'color' => 'blue'],
                 ['label' => 'En cours workflow', 'value' => Mission::whereIn('statut', ['soumise', 'en_revision', 'approuvee_dg', 'validee_raf'])->count(),     'color' => 'amber'],
                 ['label' => 'Terminées',         'value' => Mission::where('statut', 'terminee')->count(),                                                      'color' => 'emerald'],
                 ['label' => 'Utilisateurs',      'value' => User::where('is_active', true)->count(),                                                            'color' => 'purple'],
             ];
-            $recentMissions = Mission::latest()->take(5)->get();
+            $recentMissions = Mission::with('demandeur')->latest()->take(5)->get();
+        }
+
+        if ($user->isRh()) {
+            $absents = $this->personnelAbsent();
+            $stats[] = [
+                'label' => 'Absents aujourd\'hui',
+                'value' => $absents->unique('user_id')->count(),
+                'color' => 'red',
+            ];
         }
 
         if ($user->isChefComptable()) {
@@ -50,7 +62,78 @@ class DashboardController extends Controller
             $recentMissions = Mission::latest()->take(5)->get();
         }
 
-        return view('dashboard.index', compact('stats', 'recentMissions'));
+        return view('dashboard.index', compact('stats', 'recentMissions', 'absents'));
+    }
+
+    private function personnelAbsent()
+    {
+        $aujourdhui = today();
+        $lignes = collect();
+
+        $missions = Mission::with(['demandeur', 'membres.user'])
+            ->whereDate('date_debut', '<=', $aujourdhui)
+            ->whereDate('date_fin', '>=', $aujourdhui)
+            ->whereIn('statut', ['approuvee_dg', 'validee_raf', 'ordre_emis', 'en_cours'])
+            ->get();
+
+        foreach ($missions as $mission) {
+            $personnes = collect([$mission->demandeur])
+                ->merge($mission->membres->map->user)
+                ->filter()
+                ->unique('id');
+
+            foreach ($personnes as $personne) {
+                $lignes->push([
+                    'user_id' => $personne->id,
+                    'nom'     => $personne->nom_complet,
+                    'poste'   => $personne->poste,
+                    'cause'   => 'Mission',
+                    'detail'  => $mission->titre,
+                    'debut'   => $mission->date_debut,
+                    'fin'     => $mission->date_fin,
+                    'url'     => route('missions.show', $mission),
+                    'couleur' => 'orange',
+                ]);
+            }
+        }
+
+        $demandes = DemandePersonnel::with('demandeur')
+            ->where('statut', 'approuvee')
+            ->whereDate('date_debut', '<=', $aujourdhui)
+            ->whereDate('date_fin', '>=', $aujourdhui)
+            ->get();
+
+        foreach ($demandes as $demande) {
+            if (! $this->absenceEnCours($demande)) {
+                continue;
+            }
+
+            $estConge = $demande->type === 'conge';
+            $lignes->push([
+                'user_id' => $demande->demandeur_id,
+                'nom'     => $demande->demandeur->nom_complet,
+                'poste'   => $demande->demandeur->poste,
+                'cause'   => $estConge ? 'Congé' : 'Autorisation d\'absence',
+                'detail'  => $estConge ? ($demande->libelleTypeConge() ?? 'Congé') : 'Autorisation d\'absence',
+                'debut'   => $demande->date_debut,
+                'fin'     => $demande->date_fin,
+                'url'     => route($estConge ? 'conges.show' : 'absences.show', $demande),
+                'couleur' => $estConge ? 'blue' : 'amber',
+            ]);
+        }
+
+        return $lignes->sortBy('nom')->values();
+    }
+
+    private function absenceEnCours(DemandePersonnel $demande): bool
+    {
+        if (! $demande->heure_debut || ! $demande->heure_fin || ! $demande->date_debut->isToday()) {
+            return true;
+        }
+
+        $now = now()->format('H:i:s');
+
+        return $now >= (string) $demande->heure_debut && $now <= (string) $demande->heure_fin;
     }
 
     // ──────────────────────────────────────────────────────────────────────────

@@ -62,12 +62,16 @@ $typeIcons = [
                     <p class="text-xs text-slate-400 whitespace-nowrap flex-shrink-0">{{ $notif->created_at->format('H:i') }}</p>
                 </div>
                 <p class="text-sm text-slate-500 mt-1 leading-relaxed">{{ $notif->message }}</p>
-                @if($notif->mission)
+                @if($notif->mission || $notif->lien)
                 <div class="mt-2">
                     <form method="POST" action="{{ route('notifications.lire', $notif) }}">
                         @csrf
                         <button type="submit" class="text-xs text-orange-500 hover:text-orange-700 font-medium hover:underline">
-                            Voir la mission {{ $notif->mission->reference }} →
+                            @if($notif->mission)
+                                Voir la mission {{ $notif->mission->reference }} →
+                            @else
+                                Voir la demande →
+                            @endif
                         </button>
                     </form>
                 </div>

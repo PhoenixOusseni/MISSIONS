@@ -115,20 +115,22 @@
                 </div>
                 <div class="card-body">
                     <p class="text-xs text-slate-400 mb-3">
-                        Saisissez ici les objectifs spécifiques, résultats attendus, activités principales, livrables
-                        attendus et l'équipe de mission.
+                        Saisissez ici les objectifs spécifiques, résultats attendus, activités principales et livrables
+                        attendus.
                     </p>
                     <div id="quill-editor" style="min-height: 320px; font-size: 0.9rem;"></div>
                     <textarea name="description_detaillee" id="description_detaillee_input" class="hidden">{{ old('description_detaillee') }}</textarea>
                 </div>
             </div>
 
-            {{-- SECTION 3 — Budget --}}
+            @include('missions._equipe_form', ['agents' => $agents, 'numero' => 3])
+
+            {{-- SECTION 4 — Budget --}}
             <div class="card mb-6">
                 <div class="card-header bg-orange-50 border-orange-200">
                     <h2 class="font-semibold text-orange-700 flex items-center gap-2">
                         <span
-                            class="w-6 h-6 bg-orange-500 text-white rounded-full text-xs flex items-center justify-center font-bold">3</span>
+                            class="w-6 h-6 bg-orange-500 text-white rounded-full text-xs flex items-center justify-center font-bold">4</span>
                         Budget prévisionnel
                     </h2>
                 </div>
@@ -217,7 +219,7 @@
                 <div class="card-header bg-orange-50 border-orange-200">
                     <h2 class="font-semibold text-orange-700 flex items-center gap-2">
                         <span
-                            class="w-6 h-6 bg-orange-500 text-white rounded-full text-xs flex items-center justify-center font-bold">4</span>
+                            class="w-6 h-6 bg-orange-500 text-white rounded-full text-xs flex items-center justify-center font-bold">5</span>
                         Pièces jointes
                         <span class="text-xs font-normal text-slate-400 ml-1">— Liens Google Drive (optionnels)</span>
                     </h2>
@@ -283,7 +285,7 @@
             document.addEventListener('DOMContentLoaded', function() {
                 const quill = new Quill('#quill-editor', {
                     theme: 'snow',
-                    placeholder: 'Saisissez ici les objectifs spécifiques, résultats attendus, activités, livrables et l\'équipe de mission...',
+                    placeholder: 'Saisissez ici les objectifs spécifiques, résultats attendus, activités et livrables...',
                     modules: {
                         toolbar: [
                             [{

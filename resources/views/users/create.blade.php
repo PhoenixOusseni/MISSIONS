@@ -101,6 +101,7 @@
                             <option value="agent"          {{ old('role') === 'agent'           ? 'selected' : '' }}>Agent</option>
                             <option value="chef_comptable" {{ old('role') === 'chef_comptable'  ? 'selected' : '' }}>Chef Comptable</option>
                             <option value="agent_comptable"{{ old('role') === 'agent_comptable' ? 'selected' : '' }}>Agent Comptable</option>
+                            <option value="rh"             {{ old('role') === 'rh'              ? 'selected' : '' }}>RH</option>
                             <option value="dg"             {{ old('role') === 'dg'              ? 'selected' : '' }}>Directeur Général</option>
                             <option value="admin"          {{ old('role') === 'admin'           ? 'selected' : '' }}>Administrateur</option>
                         </select>

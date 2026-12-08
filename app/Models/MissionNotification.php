@@ -14,6 +14,7 @@ class MissionNotification extends Model
         'mission_id',
         'titre',
         'message',
+        'lien',
         'type',
         'lu',
         'lu_at',

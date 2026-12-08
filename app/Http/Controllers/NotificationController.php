@@ -27,6 +27,11 @@ class NotificationController extends Controller
         if ($notification->mission_id) {
             return redirect()->route('missions.show', $notification->mission_id);
         }
+
+        if ($notification->lien && str_starts_with($notification->lien, url('/'))) {
+            return redirect($notification->lien);
+        }
+
         return back();
     }
 

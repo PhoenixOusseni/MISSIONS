@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\BilanPersonnel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -13,6 +14,13 @@ class UserController extends Controller
     {
         $users = User::orderBy('nom')->orderBy('prenom')->get();
         return view('users.index', compact('users'));
+    }
+
+    public function show(User $user, BilanPersonnel $bilan)
+    {
+        $bilans = $bilan->pour($user);
+
+        return view('users.show', compact('user', 'bilans'));
     }
 
     public function create()
@@ -31,7 +39,7 @@ class UserController extends Controller
             'telephone' => 'nullable|string|max:20',
             'poste'     => 'nullable|string|max:150',
             'direction' => 'nullable|string|max:150',
-            'role'      => ['required', Rule::in(['agent', 'chef_comptable', 'dg', 'agent_comptable', 'admin'])],
+            'role'      => ['required', Rule::in(['agent', 'chef_comptable', 'dg', 'agent_comptable', 'admin', 'rh'])],
             'is_active' => 'boolean',
         ]);
 
@@ -60,7 +68,7 @@ class UserController extends Controller
             'telephone' => 'nullable|string|max:20',
             'poste'     => 'nullable|string|max:150',
             'direction' => 'nullable|string|max:150',
-            'role'      => ['required', Rule::in(['agent', 'chef_comptable', 'dg', 'agent_comptable', 'admin'])],
+            'role'      => ['required', Rule::in(['agent', 'chef_comptable', 'dg', 'agent_comptable', 'admin', 'rh'])],
             'is_active' => 'boolean',
         ]);
 

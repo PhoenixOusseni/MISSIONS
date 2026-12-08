@@ -108,7 +108,7 @@
                         @if($user->id === auth()->id())
                         <input type="hidden" name="role" value="{{ $user->role }}">
                         <div class="form-input bg-slate-50 text-slate-500 cursor-not-allowed">
-                            {{ ['admin' => 'Administrateur', 'dg' => 'Directeur Général', 'chef_comptable' => 'Chef Comptable', 'agent_comptable' => 'Agent Comptable', 'agent' => 'Agent'][$user->role] ?? $user->role }}
+                            {{ ['admin' => 'Administrateur', 'dg' => 'Directeur Général', 'chef_comptable' => 'Chef Comptable', 'agent_comptable' => 'Agent Comptable', 'agent' => 'Agent', 'rh' => 'RH'][$user->role] ?? $user->role }}
                             <span class="text-xs ml-2">(vous ne pouvez pas modifier votre propre rôle)</span>
                         </div>
                         @else
@@ -116,6 +116,7 @@
                             <option value="agent"          {{ old('role', $user->role) === 'agent'           ? 'selected' : '' }}>Agent</option>
                             <option value="chef_comptable" {{ old('role', $user->role) === 'chef_comptable'  ? 'selected' : '' }}>Chef Comptable</option>
                             <option value="agent_comptable"{{ old('role', $user->role) === 'agent_comptable' ? 'selected' : '' }}>Agent Comptable</option>
+                            <option value="rh"             {{ old('role', $user->role) === 'rh'              ? 'selected' : '' }}>RH</option>
                             <option value="dg"             {{ old('role', $user->role) === 'dg'              ? 'selected' : '' }}>Directeur Général</option>
                             <option value="admin"          {{ old('role', $user->role) === 'admin'           ? 'selected' : '' }}>Administrateur</option>
                         </select>
